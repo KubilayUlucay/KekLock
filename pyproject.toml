@@ -1,0 +1,29 @@
+[project]
+name = "keklock"
+version = "0.1.0"
+description = "Deadlock post-game analysis and coaching tool"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "polars>=1.0",
+    "duckdb>=1.0",
+    "pyarrow>=16.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "typer>=0.12",
+    "rich>=13.7",
+]
+
+[project.scripts]
+keklock = "keklock.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/keklock"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]

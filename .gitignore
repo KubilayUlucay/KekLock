@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Cached API data - large, regenerable, not for git
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
