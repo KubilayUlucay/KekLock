@@ -41,11 +41,35 @@ def ingest_match(match_id: int, refresh: bool = False) -> None:
 @app.command()
 def ingest_recent(limit: int = 10) -> None:
     """Fetch the N most recent matches."""
+    ok = skipped = failed = 0
     with DeadlockAPI() as api:
         df = ingest.match_history(api)
         for match_id in df.head(limit)["match_id"].to_list():
-            counts = ingest.ingest_match(api, int(match_id))
-            console.print(f"{match_id}  " + "  ".join(f"{k}={v}" for k, v in counts.items()))
+            try:
+                counts = ingest.ingest_match(api, int(match_id))
+            except Exception as exc:  # noqa: BLE001 - one bad match must not stop a backfill
+                failed += 1
+                console.print(f"[red]{match_id}  failed: {type(exc).__name__}: {exc}[/red]")
+                continue
+            if counts.get("timeline", 0) == 0:
+                skipped += 1
+                console.print(f"[yellow]{match_id}  no match_paths, coarse tables only[/yellow]")
+            else:
+                ok += 1
+                console.print(f"{match_id}  " + "  ".join(f"{k}={v}" for k, v in counts.items()))
+    console.print(f"\n[bold]{ok} with timeline, {skipped} without, {failed} failed[/bold]")
+
+
+@app.command()
+def snapshot() -> None:
+    """Capture a patch-versioned snapshot of heroes, items and game constants."""
+    from keklock.meta import snapshot as snap
+
+    with DeadlockAPI() as api:
+        out = snap.capture(api)
+    s = snap.load()
+    console.print(f"captured client_version [bold]{s.client_version}[/bold] ({s.captured_at})")
+    console.print(f"  {len(s.heroes)} heroes, {len(s.items)} items -> {out}")
 
 
 if __name__ == "__main__":

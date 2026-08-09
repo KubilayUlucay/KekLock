@@ -24,7 +24,12 @@ def timeline(metadata: dict[str, Any]) -> pl.DataFrame:
     units here.
     """
     mi = metadata["match_info"]
-    mp = mi["match_paths"]
+    mp = mi.get("match_paths")
+    # Not every match carries path data; older matches predate it and some are
+    # simply missing it. Those degrade to the coarser stats/deaths tables.
+    if not mp or not mp.get("paths"):
+        return pl.DataFrame()
+
     interval = float(mp.get("interval_s") or 1.0)
     x_res = float(mp["x_resolution"])
     y_res = float(mp["y_resolution"])
